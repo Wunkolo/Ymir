@@ -37,6 +37,7 @@ option(Ymir_ENABLE_DEVLOG "Enable development logs" ${Ymir_DEV_BUILD})
 option(Ymir_ENABLE_DEV_ASSERTIONS "Enable development-time assertions" OFF)
 option(Ymir_ENABLE_IMGUI_DEMO "Enable ImGui demo window" ON)
 option(Ymir_ENABLE_UPDATE_CHECKS "Enable update checks" ON)
+option(Ymir_ENABLE_CCACHE "Enable ccache build-caching" ON)
 cmake_dependent_option(Ymir_LIBRARY_ONLY "Compile ymir-core only" OFF is_top_level ON)
 
 ## Version and build info
@@ -58,6 +59,18 @@ else ()
 endif ()
 if (DEFINED Ymir_VERSION_BUILD AND NOT Ymir_VERSION_BUILD STREQUAL "")
     set(Ymir_VERSION "${Ymir_VERSION}+${Ymir_VERSION_BUILD}")
+endif ()
+
+## Build caching with ccache
+if (Ymir_ENABLE_CCACHE)
+    find_program(CCACHE_BINARY ccache)
+    if (CCACHE_BINARY)
+        set(CMAKE_C_COMPILER_LAUNCHER "${CCACHE_BINARY}")
+        set(CMAKE_CXX_COMPILER_LAUNCHER "${CCACHE_BINARY}")
+		message(STATUS "Ymir: Using ccache at ${CCACHE_BINARY}")
+	else ()
+		message(STATUS "Ymir: ccache requested but not found")
+    endif ()
 endif ()
 
 ## Feature flags -- selectively enable in-development features
